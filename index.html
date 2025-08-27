@@ -3,17 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Pac-Man Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: black;
+        }
+
+        #game-board {
+            width: 400px;
+            height: 400px;
+            position: relative;
+            border: 2px solid white;
+            background-color: black;
+        }
+
+        #pacman {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: yellow;
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background-color: white;
+            position: absolute;
+            border-radius: 50%;
+        }
+
+        .dot:nth-child(2) {
+            left: 50px;
+            top: 50px;
+        }
+
+        .dot:nth-child(3) {
+            left: 150px;
+            top: 50px;
+        }
+
+        .dot:nth-child(4) {
+            left: 50px;
+            top: 150px;
+        }
+
+        .dot:nth-child(5) {
+            left: 150px;
+            top: 150px;
+        }
+    </style>
 </head>
 <body>
-    <button onclick="document.getElementById('myImage').src='ambot245.gif'" >Turn on the light</button>
+    <div id="game-board">
+        <div id="pacman"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
 
-<img id="myImage" src="ambot23.gif" style="width:100px">
+    <script>
+        const pacman = document.getElementById('pacman');
+        const dots = document.querySelectorAll('.dot');
+        const gameBoard = document.getElementById('game-board');
+        let pacmanPosition = { top: 10, left: 10 };
 
-<button onclick="document.getElementById('myImage').src='ambot23.gif'">Turn off the light</button>
+        // Function to move Pac-Man based on key press
+        function movePacman(e) {
+            if (e.key === 'ArrowUp') {
+                pacmanPosition.top -= 10;
+            } else if (e.key === 'ArrowDown') {
+                pacmanPosition.top += 10;
+            } else if (e.key === 'ArrowLeft') {
+                pacmanPosition.left -= 10;
+            } else if (e.key === 'ArrowRight') {
+                pacmanPosition.left += 10;
+            }
 
-</body>
-</html>
+            // Prevent Pac-Man from going out of bounds
+            if (pacmanPosition.top < 0) pacmanPosition.top = 0;
+            if (pacmanPosition.left < 0) pacmanPosition.left = 0;
+            if (pacmanPosition.top > gameBoard.offsetHeight - pacman.offsetHeight) pacmanPosition.top = gameBoard.offsetHeight - pacman.offsetHeight;
+            if (pacmanPosition.left > gameBoard.offsetWidth - pacman.offsetWidth) pacmanPosition.left = gameBoard.offsetWidth - pacman.offsetWidth;
 
+            pacman.style.top = pacmanPosition.top + 'px';
+            pacman.style.left = pacmanPosition.left + 'px';
+
+            checkDotCollision();
+        }
+
+        // Function to check for collision between Pac-Man and dots
+        function checkDotCollision() {
+            dots.forEach(dot => {
+                const dotRect = dot.getBoundingClientRect();
+                const pacmanRect = pacman.getBoundingClientRect();
+
+                // Check if Pac-Man eats a dot
+                if (pacmanRect.left < dotRect.left + dotRect.width &&
+                    pacmanRect.left + pacmanRect.width > dotRect.left &&
+                    pacmanRect.top < dotRect.top + dotRect.height &&
+                    pacmanRect.top + pacmanRect.height > dotRect.top) {
+                    dot.style.display = 'none'; // Remove dot when eaten
+                }
+            });
+        }
+
+        // Listen for keydown events to move Pac-Man
+        window.addEventListener('keydown', movePacman);
+    </script>
 </body>
 </html>
